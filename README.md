@@ -1,0 +1,58 @@
+# Log Analyzer – Bash
+
+## Description
+
+A Bash script that analyzes Linux authentication log files.
+
+The script:
+- Finds failed login attempts.
+- Extracts IP addresses.
+- Counts failed attempts per IP address.
+- Warns when an IP address has more than 5 failed login attempts.
+- Saves the analysis to a report file.
+
+## Requirements
+
+- Linux (tested on Kali Linux)
+- Bash
+- grep
+- awk
+- sort
+- uniq
+- tee
+
+## Installation
+
+Clone the repository:
+
+git clone https://github.com/JonathanBornhed/log-analyzer-bash.git
+cd log-analyzer-bash
+
+Make the script executable:
+
+chmod +x log_analyzer.sh
+
+## Usage
+
+Run the script with a log file as argument:
+
+./log_analyzer.sh test/auth_test.log
+
+The report is saved to:
+
+reports/analysis_report.txt
+
+## Testing
+
+The script has been tested with:
+
+- A normal log file containing failed login attempts.
+- An empty log file.
+- A missing log file.
+- A test where an IP address exceeds the threshold of 5 failed attempts.
+
+Example test commands:
+
+./log_analyzer.sh test/auth_test.log
+./log_analyzer.sh test/empty.log
+./log_analyzer.sh test/missing.log

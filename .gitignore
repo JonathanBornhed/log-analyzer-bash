@@ -1,0 +1,18 @@
+# Environment variables and secrets
+.env
+*.key
+*.pem
+
+# Temporary files
+*.tmp
+*.temp
+*.swp
+
+# Generated reports
+reports/*
+!reports/.gitkeep
+
+# Log files
+*.log
+# Allow our synthetic test log
+!test/*.log
