@@ -56,3 +56,8 @@ Example test commands:
 ./log_analyzer.sh test/auth_test.log
 ./log_analyzer.sh test/empty.log
 ./log_analyzer.sh test/missing.log
+## Detection threshold
+
+The script generates a warning when an IP address has more than 5 failed login attempts.
+
+The threshold is currently set to 5 and can be changed in the script.
