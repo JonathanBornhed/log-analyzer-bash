@@ -14,7 +14,6 @@ fi
 
 LOG_FILE="$1"
 REPORT_FILE="reports/analysis_report.txt"
-> "$REPORT_FILE"
 # Check if the file exists
 if [ ! -f "$LOG_FILE" ]; then
     echo "Error: Log file not found!"
@@ -25,6 +24,8 @@ if [ ! -s "$LOG_FILE" ]; then
     echo "Error: Log file is empty!"
     exit 1
 fi
+> "$REPORT_FILE"
+
 echo "Analyzing log file: $LOG_FILE" | tee "$REPORT_FILE"
 echo ""
 echo "Failed login attempts:" | tee -a "$REPORT_FILE"
