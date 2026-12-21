@@ -14,6 +14,13 @@ fi
 
 LOG_FILE="$1"
 REPORT_FILE="reports/analysis_report.txt"
+
+
+# Create reports directory if it does not exist
+mkdir -p reports
+
+
+
 # Check if the file exists
 if [ ! -f "$LOG_FILE" ]; then
     echo "Error: Log file not found!"
