@@ -31,7 +31,7 @@ if [ ! -s "$LOG_FILE" ]; then
     echo "Error: Log file is empty!"
     exit 1
 fi
-> "$REPORT_FILE"
+: > "$REPORT_FILE"
 
 echo "Analyzing log file: $LOG_FILE" | tee "$REPORT_FILE"
 echo ""
@@ -50,7 +50,7 @@ echo "------------------------" | tee -a "$REPORT_FILE"
 
 THRESHOLD=5
 
-grep "Failed password" "$LOG_FILE" | awk '{print $(NF-3)}' | sort | uniq -c | while read COUNT IP; do
+grep "Failed password" "$LOG_FILE" | awk '{print $(NF-3)}' | sort | uniq -c | while read -r COUNT IP; do
     if [ "$COUNT" -gt "$THRESHOLD" ]; then
         echo "WARNING: $IP has $COUNT failed login attempts!" | tee -a "$REPORT_FILE"
     fi
