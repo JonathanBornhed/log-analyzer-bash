@@ -42,6 +42,25 @@ The report is saved to:
 
 reports/analysis_report.txt
 
+## Summary statistics
+
+The terminal output and `reports/analysis_report.txt` end with four totals.
+The line count includes every line in the input file. The other totals use
+the same `Failed password` entries as the per-IP analysis. Each source IP
+counts once, and only addresses with more than 5 failed attempts count as
+suspicious.
+
+The sample log `test/auth_test.log` produces this summary.
+
+```text
+Summary statistics:
+-------------------
+Total log lines processed: 8
+Total failed login attempts: 8
+Unique source IP addresses: 2
+Suspicious IP addresses: 1
+```
+
 ## Testing
 
 The script has been tested with:
