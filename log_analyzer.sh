@@ -49,9 +49,27 @@ echo "Suspicious IP addresses:" | tee -a "$REPORT_FILE"
 echo "------------------------" | tee -a "$REPORT_FILE"
 
 THRESHOLD=5
+TOTAL_LINES=$(awk 'END { print NR }' < "$LOG_FILE")
+FAILED_ATTEMPTS=0
+UNIQUE_IPS=0
+SUSPICIOUS_IPS=0
 
-grep "Failed password" "$LOG_FILE" | awk '{print $(NF-3)}' | sort | uniq -c | while read -r COUNT IP; do
+# Keep the loop in the current shell so its counters are available afterward.
+while read -r COUNT IP; do
+    FAILED_ATTEMPTS=$((FAILED_ATTEMPTS + COUNT))
+    UNIQUE_IPS=$((UNIQUE_IPS + 1))
     if [ "$COUNT" -gt "$THRESHOLD" ]; then
+        SUSPICIOUS_IPS=$((SUSPICIOUS_IPS + 1))
         echo "WARNING: $IP has $COUNT failed login attempts!" | tee -a "$REPORT_FILE"
     fi
-done
+done < <(grep "Failed password" "$LOG_FILE" | awk '{print $(NF-3)}' | sort | uniq -c)
+
+{
+    echo ""
+    echo "Summary statistics:"
+    echo "-------------------"
+    echo "Total log lines processed: $TOTAL_LINES"
+    echo "Total failed login attempts: $FAILED_ATTEMPTS"
+    echo "Unique source IP addresses: $UNIQUE_IPS"
+    echo "Suspicious IP addresses: $SUSPICIOUS_IPS"
+} | tee -a "$REPORT_FILE"
