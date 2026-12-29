@@ -33,6 +33,91 @@ if [ ! -s "$LOG_FILE" ]; then
 fi
 : > "$REPORT_FILE"
 
+# Extract valid source IPs from "Failed password" lines.
+# Reads the log file given as $1 and prints one IP per matching line.
+# Only the token after "from" is used; lines without a valid IP are skipped.
+extract_failed_ips() {
+    awk '
+        function valid_ipv4(ip,    parts, n, i, p) {
+            n = split(ip, parts, ".")
+            if (n != 4) return 0
+            for (i = 1; i <= 4; i++) {
+                p = parts[i]
+                if (p !~ /^[0-9][0-9]?[0-9]?$/) return 0
+                if (p != "0" && substr(p, 1, 1) == "0") return 0
+                if (p + 0 < 0 || p + 0 > 255) return 0
+            }
+            return 1
+        }
+
+        function valid_ipv6(ip,    tmp, comp_count, has_comp, n, parts, i, has_v4, groups) {
+            if (ip == "") return 0
+
+            # Allowed chars only; must contain ":"; reject triple-colon.
+            if (ip !~ /^[0-9A-Fa-f:.]+$/) return 0
+            if (ip !~ /:/) return 0
+            if (ip ~ /:::/) return 0
+
+            # Reject malformed colon placement (single leading/trailing colon).
+            # Valid leading/trailing compression ("::..."/"...::") is still allowed.
+            if (substr(ip, 1, 1) == ":" && substr(ip, 2, 1) != ":") return 0
+            if (substr(ip, length(ip), 1) == ":" && substr(ip, length(ip) - 1, 1) != ":") return 0
+
+            # General compression-marker validation: at most one "::".
+            tmp = ip
+            comp_count = gsub(/::/, "::", tmp)
+            if (comp_count > 1) return 0
+            has_comp = (comp_count == 1)
+
+            # Split into colon-separated tokens.
+            n = split(ip, parts, ":")
+
+            # Optional embedded IPv4 tail (counts as 2 hextets).
+            has_v4 = 0
+            if (n > 0 && parts[n] ~ /\./) {
+                if (!valid_ipv4(parts[n])) return 0
+                has_v4 = 1
+                n = n - 1
+            }
+
+            # Validate hextet tokens and count non-empty groups.
+            groups = 0
+            for (i = 1; i <= n; i++) {
+                if (parts[i] == "") continue
+                if (parts[i] !~ /^[0-9A-Fa-f]{1,4}$/) return 0
+                groups++
+            }
+            if (has_v4) groups = groups + 2
+
+            if (has_comp) {
+                # Compression must represent at least one omitted group.
+                if (groups > 7) return 0
+                return 1
+            }
+
+            # No compression: must be exactly 8 hextets (or 6 hextets + IPv4 tail).
+            if (groups != 8) return 0
+            for (i = 1; i <= n; i++) {
+                if (parts[i] == "") return 0
+            }
+            return 1
+        }
+
+        /Failed password/ {
+            ip = ""
+            for (i = 1; i <= NF; i++) {
+                if ($i == "from" && (i + 1) <= NF) {
+                    ip = $(i + 1)
+                    break
+                }
+            }
+            if (ip != "" && (valid_ipv4(ip) || valid_ipv6(ip))) {
+                print ip
+            }
+        }
+    ' < "$1"
+}
+
 echo "Analyzing log file: $LOG_FILE" | tee "$REPORT_FILE"
 echo ""
 echo "Failed login attempts:" | tee -a "$REPORT_FILE"
@@ -43,7 +128,7 @@ echo ""
 echo "Failed attempts per IP:" | tee -a "$REPORT_FILE"
 echo "-----------------------" | tee -a "$REPORT_FILE"
 
-grep "Failed password" "$LOG_FILE" | awk '{print $(NF-3)}' | sort | uniq -c | tee -a "$REPORT_FILE"
+extract_failed_ips "$LOG_FILE" | sort | uniq -c | tee -a "$REPORT_FILE"
 echo ""
 echo "Suspicious IP addresses:" | tee -a "$REPORT_FILE"
 echo "------------------------" | tee -a "$REPORT_FILE"
@@ -62,7 +147,7 @@ while read -r COUNT IP; do
         SUSPICIOUS_IPS=$((SUSPICIOUS_IPS + 1))
         echo "WARNING: $IP has $COUNT failed login attempts!" | tee -a "$REPORT_FILE"
     fi
-done < <(grep "Failed password" "$LOG_FILE" | awk '{print $(NF-3)}' | sort | uniq -c)
+done < <(extract_failed_ips "$LOG_FILE" | sort | uniq -c)
 
 {
     echo ""
