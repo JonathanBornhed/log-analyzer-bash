@@ -37,6 +37,12 @@ if [ -z "$1" ]; then
     echo "Usage: $0 <logfile>"
     exit 1
 fi
+# Reject unexpected extra arguments
+if [ "$#" -ne 1 ]; then
+    echo "Error: Too many arguments."
+    echo "Usage: $0 <logfile>"
+    exit 1
+fi
 
 LOG_FILE="$1"
 REPORT_FILE="reports/analysis_report.txt"
