@@ -1,5 +1,31 @@
 #!/bin/bash
-
+VERSION="1.0.0"
+# Handle command-line options
+case "$1" in
+    --help|-h)
+        echo "Usage: $0 <logfile>"
+        echo "Options:"
+        echo "  --help, -h       Show this help message"
+        echo "  --version, -v    Show script version"
+        exit 0
+        ;;
+    --version|-v)
+        echo "Log Analyzer version $VERSION"
+        exit 0
+        ;;
+esac
+# Check operating system
+if [ "$(uname -s)" != "Linux" ]; then
+    echo "Error: This script requires Linux."
+    exit 1
+fi
+# Check required commands
+for cmd in grep awk sort uniq tee; do
+    if ! command -v "$cmd" >/dev/null 2>&1; then
+        echo "Error: Required command '$cmd' is not installed."
+        exit 1
+    fi
+done
 # Log Analyzer - Linux authentication log analyzer
 
 echo "================================"
@@ -24,6 +50,11 @@ mkdir -p reports
 # Check if the file exists
 if [ ! -f "$LOG_FILE" ]; then
     echo "Error: Log file not found!"
+    exit 1
+fi
+# Check if the log file is readable
+if [ ! -r "$LOG_FILE" ]; then
+    echo "Error: Log file is not readable!"
     exit 1
 fi
 # Check if the log file is empty

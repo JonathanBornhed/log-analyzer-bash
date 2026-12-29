@@ -11,6 +11,29 @@ The script:
 - Warns when an IP address has more than 5 failed login attempts.
 - Saves the analysis to a report file.
 
+## Flowchart
+
+```mermaid
+flowchart TD
+    A([Start]) --> B{Command-line option?}
+    B -->|--help / --version| C[Display information]
+    C --> Z([Exit])
+    B -->|No option| D{Running on Linux?}
+    D -->|No| E[Display error]
+    E --> Z
+    D -->|Yes| F{Required commands available?}
+    F -->|No| E
+    F -->|Yes| G{Log file exists?}
+    G -->|No| E
+    G -->|Yes| H{Log file readable and non-empty?}
+    H -->|No| E
+    H -->|Yes| I[Analyze failed login attempts]
+    I --> J[Group attempts by source IP]
+    J --> K[Check threshold]
+    K --> L[Generate report]
+    L --> Z
+```
+
 ## Requirements
 
 - Linux (tested on Kali Linux)
@@ -42,6 +65,28 @@ The report is saved to:
 
 reports/analysis_report.txt
 
+## Options
+
+The script supports the following command-line options:
+
+| Option | Description |
+|---|---|
+| `--help`, `-h` | Displays help information and usage instructions. |
+| `--version`, `-v` | Displays the current script version. |
+
+Examples:
+
+Show help:
+
+```bash
+./log_analyzer.sh --help
+```
+Show version:
+
+```bash
+./log_analyzer.sh --version
+```
+
 ## Summary statistics
 
 The terminal output and `reports/analysis_report.txt` end with four totals.
@@ -65,6 +110,8 @@ Suspicious IP addresses: 1
 
 The script has been tested with:
 
+- The help and version command-line options.
+- Environment checks for Linux and required commands.
 - A normal log file containing failed login attempts.
 - An empty log file.
 - A missing log file.
@@ -75,8 +122,19 @@ Example test commands:
 ./log_analyzer.sh test/auth_test.log
 ./log_analyzer.sh test/empty.log
 ./log_analyzer.sh test/missing.log
+
 ## Detection threshold
 
 The script generates a warning when an IP address has more than 5 failed login attempts.
 
 The threshold is currently set to 5 and can be changed in the script.
+
+## Screenshots
+
+### Synthetic test log
+
+![Log Analyzer using the synthetic test log](images/test-log.png)
+
+### Real SSH log
+
+![Log Analyzer using a real SSH log](images/real-ssh-log.png)
